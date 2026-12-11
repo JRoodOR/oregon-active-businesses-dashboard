@@ -40,7 +40,7 @@
     </section>
     <div class="status-line"><span id="status" role="status" aria-live="polite"><span class="spinner"></span>Connecting to Oregon's open data API…</span><span>Source: <a href="https://data.oregon.gov/resource/tckn-sxa6.json" target="_blank" rel="noreferrer">Socrata API ↗</a></span></div>
     <section class="metrics" aria-label="Dataset summary">
-      <article class="metric"><div class="metric-label">Business records</div><div id="metric-total" class="metric-value">—</div><div class="metric-note">Live records loaded from the API</div></article>
+      <article class="metric"><div class="metric-label">Business records</div><div id="metric-total" class="metric-value">—</div><div class="metric-note">Matching records counted by the API</div></article>
       <article class="metric"><div id="metric-location-label" class="metric-label">Oregon locations</div><div id="metric-locations" class="metric-value">—</div><div id="metric-location-note" class="metric-note">Distinct places in the dataset</div></article>
       <article class="metric"><div id="metric-type-label" class="metric-label">Business types</div><div id="metric-types" class="metric-value">—</div><div id="metric-type-note" class="metric-note">Distinct classifications</div></article>
     </section>
@@ -60,20 +60,50 @@
     const DATASET_ID = 'tckn-sxa6';
     const API = `https://data.oregon.gov/resource/${DATASET_ID}.json`;
     const META = `https://data.oregon.gov/api/views/${DATASET_ID}.json`;
-    const PAGE_SIZE = 50000;
     const PAGE_ROWS = 25;
+    const EXPORT_BATCH_SIZE = 50000;
     const numberFormat = new Intl.NumberFormat('en-US');
-    const state = {columns:[],rows:[],filtered:[],tableColumns:[],fields:{},page:0,sortKey:'',sortDirection:1};
+    const state = {columns:[],rows:[],tableColumns:[],searchColumns:[],fields:{},page:0,total:0,sortKey:'',sortDirection:1,controller:null,requestId:0};
     const $ = id => document.getElementById(id);
     const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g,'');
     const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const valueFor = (row, field) => field ? row[field.fieldName] : '';
     const displayValue = value => value == null || value === '' ? '—' : String(value);
 
-    async function fetchJSON(url) {
-      const response = await fetch(url, {headers:{Accept:'application/json'}});
+    async function fetchJSON(url, signal) {
+      const response = await fetch(url, {headers:{Accept:'application/json'},signal});
       if (!response.ok) throw new Error(`The data service returned HTTP ${response.status}.`);
       return response.json();
+    }
+
+    function apiURL(values, where) {
+      const params = new URLSearchParams();
+      for (const [key,value] of Object.entries(values)) params.set(key,String(value));
+      if (where) params.set('$where',where);
+      return `${API}?${params}`;
+    }
+
+    function quoteSoql(value) {
+      return String(value).replace(/'/g,"''");
+    }
+
+    function soqlValue(field,value) {
+      const isNumeric = /^(number|money|percent|double|integer|int|smallint|bigint)$/i.test(field.dataTypeName || '');
+      return isNumeric && /^-?(?:\d+\.?\d*|\.\d+)$/.test(value) ? value : `'${quoteSoql(value)}'`;
+    }
+
+    function currentWhere() {
+      const clauses = [];
+      const type = $('type-filter').value;
+      const location = $('location-filter').value;
+      const query = $('search').value.trim();
+      if (type && state.fields.type) clauses.push(`${state.fields.type.fieldName} = ${soqlValue(state.fields.type,type)}`);
+      if (location && state.fields.location) clauses.push(`${state.fields.location.fieldName} = ${soqlValue(state.fields.location,location)}`);
+      if (query && state.searchColumns.length) {
+        const pattern = `'%${quoteSoql(query)}%'`;
+        clauses.push(`(${state.searchColumns.map(column => `${column.fieldName} like ${pattern}`).join(' OR ')})`);
+      }
+      return clauses.join(' AND ');
     }
 
     function findField(aliases) {
@@ -110,25 +140,25 @@
       }
       if (!state.fields.type) state.fields.type = findField(['entitytype','legalstructure','organization','classification']);
       if (!state.fields.location) state.fields.location = state.columns.find(column => /text|number/.test(column.dataTypeName) && /city|county|zip|location/i.test(`${column.name} ${column.fieldName}`)) || null;
+      const preferredSearch = [state.fields.name,state.fields.number,state.fields.type,state.fields.city,state.fields.county,state.fields.zip];
+      const textColumns = state.columns.filter(column => column.fieldName && !column.fieldName.startsWith(':') && /text|string/i.test(column.dataTypeName || ''));
+      state.searchColumns = [...new Set([...preferredSearch.filter(Boolean),...textColumns])]
+        .filter(column => /text|string/i.test(column.dataTypeName || ''))
+        .slice(0,12);
       $('type-filter').hidden = !state.fields.type;
       $('location-filter').hidden = !state.fields.location;
       if (state.fields.location) {
         $('location-filter').setAttribute('aria-label',`Filter by ${state.fields.location.name || 'location'}`);
-        $('location-filter').options[0].textContent = `All ${state.fields.location.name || 'locations'}`;
+        $('location-filter').options[0].textContent = `All ${state.fields.location.name || 'locations'} (popular options)`;
         $('metric-location-label').textContent = `${state.fields.location.name || 'Locations'}`;
         $('chart-title').textContent = `Businesses by ${state.fields.location.name || 'location'}`;
       }
       if (state.fields.type) {
         $('type-filter').setAttribute('aria-label',`Filter by ${state.fields.type.name || 'business type'}`);
-        $('type-filter').options[0].textContent = `All ${state.fields.type.name || 'business types'}`;
+        $('type-filter').options[0].textContent = `All ${state.fields.type.name || 'business types'} (popular options)`;
         $('metric-type-label').textContent = state.fields.type.name || 'Business types';
       }
       $('field-summary').textContent = `${state.columns.filter(column => column.fieldName && !column.fieldName.startsWith(':')).length} data fields discovered. Filters adapt to the fields published by the dataset.`;
-    }
-
-    function makeApiUrl(offset) {
-      const params = new URLSearchParams({'$limit':String(PAGE_SIZE),'$offset':String(offset),'$order':':id'});
-      return `${API}?${params}`;
     }
 
     async function loadDataset() {
@@ -137,77 +167,92 @@
       if (!Array.isArray(metadata.columns) || metadata.columns.length === 0) throw new Error('The dataset metadata did not include any columns.');
       state.columns = metadata.columns;
       mapFields();
-      $('status').innerHTML = '<span class="spinner"></span>Loading live business records…';
-      let offset = 0;
-      while (true) {
-        const batch = await fetchJSON(makeApiUrl(offset));
-        if (!Array.isArray(batch)) throw new Error('The data API returned an unexpected response.');
-        state.rows.push(...batch);
-        offset += batch.length;
-        $('status').innerHTML = `<span class="spinner"></span>Loaded ${numberFormat.format(state.rows.length)} records…`;
-        $('metric-total').textContent = numberFormat.format(state.rows.length);
-        if (batch.length < PAGE_SIZE) break;
-      }
-      if (state.rows.length === 0) throw new Error('The dataset is available, but it contains no records.');
+      $('status').innerHTML = '<span class="spinner"></span>Loading the first page and summary…';
+      await Promise.all([loadFilterOptions(),refreshDashboard()]);
       enableControls();
-      populateFilters();
-      updateDashboard();
-      $('status').textContent = `Loaded ${numberFormat.format(state.rows.length)} records from the live dataset.`;
-      $('table-summary').textContent = `Browse ${numberFormat.format(state.rows.length)} live business records.`;
     }
 
     function enableControls() {
       ['search','type-filter','location-filter','reset','download'].forEach(id => { if (!$(id).hidden) $(id).disabled = false; });
     }
 
-    function optionCounts(field) {
-      const counts = new Map();
-      if (!field) return counts;
-      for (const row of state.rows) {
-        const value = displayValue(valueFor(row,field)).trim();
-        if (value !== '—') counts.set(value,(counts.get(value) || 0) + 1);
-      }
-      return counts;
-    }
-
-    function populateSelect(select, field) {
+    async function populateSelect(select, field) {
       if (!field) return;
-      const options = [...optionCounts(field)].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0,500);
+      const grouped = await fetchJSON(apiURL({
+        '$select':`${field.fieldName},count(*) as business_count`,
+        '$group':field.fieldName,
+        '$order':'business_count DESC',
+        '$limit':500
+      }));
       const first = select.options[0];
       select.replaceChildren(first);
-      for (const [value,count] of options) {
+      for (const row of grouped) {
+        const value = row[field.fieldName];
+        if (value == null || value === '') continue;
         const option = document.createElement('option');
-        option.value = value;
-        option.textContent = `${value} (${numberFormat.format(count)})`;
+        option.value = String(value);
+        option.textContent = `${value} (${numberFormat.format(Number(row.business_count) || 0)})`;
         select.append(option);
       }
     }
 
-    function populateFilters() {
-      populateSelect($('type-filter'),state.fields.type);
-      populateSelect($('location-filter'),state.fields.location);
+    async function loadFilterOptions() {
+      const tasks = [];
+      if (state.fields.type) tasks.push(populateSelect($('type-filter'),state.fields.type));
+      if (state.fields.location) tasks.push(populateSelect($('location-filter'),state.fields.location));
+      await Promise.all(tasks);
     }
 
-    function currentRows() {
-      const query = normalize($('search').value.trim());
-      const type = $('type-filter').value;
-      const location = $('location-filter').value;
-      return state.rows.filter(row => {
-        if (type && displayValue(valueFor(row,state.fields.type)) !== type) return false;
-        if (location && displayValue(valueFor(row,state.fields.location)) !== location) return false;
-        if (query && !state.columns.some(column => column.fieldName && normalize(valueFor(row,column)).includes(query))) return false;
-        return true;
-      });
+    async function queryStats(where,signal) {
+      const select = ['count(*) as total'];
+      if (state.fields.location) select.push(`count(distinct ${state.fields.location.fieldName}) as locations`);
+      if (state.fields.type) select.push(`count(distinct ${state.fields.type.fieldName}) as types`);
+      const result = await fetchJSON(apiURL({'$select':select.join(',')},where),signal);
+      if (!Array.isArray(result) || !result[0]) throw new Error('The data API returned no summary data.');
+      return result[0];
     }
 
-    function distinctCount(rows,field) {
-      if (!field) return null;
-      const values = new Set();
-      for (const row of rows) {
-        const value = valueFor(row,field);
-        if (value != null && value !== '') values.add(String(value));
-      }
-      return values.size;
+    async function queryChart(where,signal) {
+      const field = state.fields.location;
+      if (!field) return [];
+      return fetchJSON(apiURL({
+        '$select':`${field.fieldName},count(*) as business_count`,
+        '$group':field.fieldName,
+        '$order':'business_count DESC',
+        '$limit':8
+      },where),signal);
+    }
+
+    async function refreshDashboard() {
+      const requestId = ++state.requestId;
+      if (state.controller) state.controller.abort();
+      state.controller = new AbortController();
+      const {signal} = state.controller;
+      const where = currentWhere();
+      const order = state.sortKey ? `${state.sortKey} ${state.sortDirection === 1 ? 'ASC' : 'DESC'}` : ':id';
+      $('status').innerHTML = '<span class="spinner"></span>Querying matching records…';
+      $('previous').disabled = true;
+      $('next').disabled = true;
+      const requests = [
+        fetchJSON(apiURL({'$limit':PAGE_ROWS,'$offset':state.page*PAGE_ROWS,'$order':order},where),signal),
+        queryStats(where,signal),
+        queryChart(where,signal)
+      ];
+      const [rows,stats,chartRows] = await Promise.all(requests);
+      if (requestId !== state.requestId) return;
+      if (!Array.isArray(rows) || !Array.isArray(chartRows)) throw new Error('The data API returned an unexpected response.');
+      state.rows = rows;
+      state.total = Number(stats.total) || 0;
+      $('metric-total').textContent = numberFormat.format(state.total);
+      $('metric-locations').textContent = state.fields.location ? numberFormat.format(Number(stats.locations) || 0) : '—';
+      $('metric-types').textContent = state.fields.type ? numberFormat.format(Number(stats.types) || 0) : '—';
+      $('metric-location-note').textContent = state.fields.location ? `${state.fields.location.name || 'Distinct locations'} in matching results` : 'No location field found';
+      $('metric-type-note').textContent = state.fields.type ? `${state.fields.type.name || 'Classifications'} in matching results` : 'No business type field found';
+      renderChart(chartRows);
+      renderTable();
+      $('table-summary').textContent = `${numberFormat.format(state.total)} matching business records.`;
+      $('status').textContent = `Showing ${numberFormat.format(state.rows.length)} records per page; ${numberFormat.format(state.total)} match your filters.`;
+      $('error').classList.remove('show');
     }
 
     function renderChart(rows) {
@@ -218,103 +263,97 @@
         $('chart-subtitle').textContent = 'No location field available';
         return;
       }
-      const counts = optionCountsFor(rows,field);
-      const top = [...counts].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0,8);
+      const top = rows.filter(row => row[field.fieldName] != null).slice(0,8);
       if (!top.length) {
         chart.innerHTML = '<div class="empty-chart">No matching location values.</div>';
         return;
       }
-      const max = top[0][1];
-      chart.innerHTML = top.map(([label,count]) => `<div class="bar-row"><span class="bar-label" title="${escapeHTML(label)}">${escapeHTML(label)}</span><div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:${Math.max(3,Math.round(count/max*100))}%"></div></div><span class="bar-count">${numberFormat.format(count)}</span></div>`).join('');
+      const max = Number(top[0].business_count) || 1;
+      chart.innerHTML = top.map(row => {
+        const label = String(row[field.fieldName]);
+        const count = Number(row.business_count) || 0;
+        return `<div class="bar-row"><span class="bar-label" title="${escapeHTML(label)}">${escapeHTML(label)}</span><div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:${Math.max(3,Math.round(count/max*100))}%"></div></div><span class="bar-count">${numberFormat.format(count)}</span></div>`;
+      }).join('');
       $('chart-subtitle').textContent = `Top ${top.length} values in the current results`;
     }
 
-    function optionCountsFor(rows,field) {
-      const counts = new Map();
-      for (const row of rows) {
-        const value = displayValue(valueFor(row,field)).trim();
-        if (value !== '—') counts.set(value,(counts.get(value) || 0) + 1);
-      }
-      return counts;
-    }
-
     function renderTable() {
-      const rows = state.filtered;
-      const totalPages = Math.max(1,Math.ceil(rows.length/PAGE_ROWS));
-      state.page = Math.min(state.page,totalPages-1);
+      const totalPages = Math.max(1,Math.ceil(state.total/PAGE_ROWS));
       const start = state.page * PAGE_ROWS;
-      const pageRows = rows.slice(start,start+PAGE_ROWS);
       $('previous').disabled = state.page === 0;
       $('next').disabled = state.page >= totalPages-1;
-      $('page-info').textContent = rows.length ? `Page ${state.page+1} of ${totalPages}` : '';
-      $('result-count').textContent = rows.length ? `${numberFormat.format(start+1)}–${numberFormat.format(Math.min(start+PAGE_ROWS,rows.length))} of ${numberFormat.format(rows.length)} results` : '0 results';
-      if (!rows.length) {
+      $('page-info').textContent = state.total ? `Page ${state.page+1} of ${numberFormat.format(totalPages)}` : '';
+      $('result-count').textContent = state.total ? `${numberFormat.format(start+1)}–${numberFormat.format(Math.min(start+state.rows.length,state.total))} of ${numberFormat.format(state.total)} results` : '0 results';
+      if (!state.rows.length) {
         $('table-container').innerHTML = '<div class="no-results">No businesses match your search and filters.</div>';
         return;
       }
       const headers = state.tableColumns.map(column => `<th scope="col"><button type="button" data-sort="${escapeHTML(column.fieldName)}" aria-label="Sort by ${escapeHTML(column.name || column.fieldName)}">${escapeHTML(column.name || column.fieldName)}${state.sortKey === column.fieldName ? (state.sortDirection === 1 ? ' ↑' : ' ↓') : ''}</button></th>`).join('');
-      const body = pageRows.map(row => `<tr>${state.tableColumns.map(column => `<td title="${escapeHTML(displayValue(valueFor(row,column)))}">${escapeHTML(displayValue(valueFor(row,column)))}</td>`).join('')}</tr>`).join('');
+      const body = state.rows.map(row => `<tr>${state.tableColumns.map(column => `<td title="${escapeHTML(displayValue(valueFor(row,column)))}">${escapeHTML(displayValue(valueFor(row,column)))}</td>`).join('')}</tr>`).join('');
       $('table-container').innerHTML = `<table><thead><tr>${headers}</tr></thead><tbody>${body}</tbody></table>`;
       $('table-container').querySelectorAll('[data-sort]').forEach(button => button.addEventListener('click',() => {
         const key = button.dataset.sort;
         state.sortDirection = state.sortKey === key ? -state.sortDirection : 1;
         state.sortKey = key;
-        state.filtered.sort((a,b) => {
-          const left = a[key] == null ? '' : String(a[key]);
-          const right = b[key] == null ? '' : String(b[key]);
-          const numeric = Number(left) - Number(right);
-          const comparison = left && right && Number.isFinite(numeric) && left.trim() !== '' && right.trim() !== '' ? numeric : left.localeCompare(right,undefined,{numeric:true,sensitivity:'base'});
-          return comparison * state.sortDirection;
-        });
         state.page = 0;
-        renderTable();
+        requestRefresh();
       }));
     }
 
-    function updateDashboard() {
-      state.filtered = currentRows();
-      state.page = 0;
-      $('metric-total').textContent = numberFormat.format(state.rows.length);
-      const locationCount = distinctCount(state.filtered,state.fields.location);
-      const typeCount = distinctCount(state.filtered,state.fields.type);
-      $('metric-locations').textContent = locationCount == null ? '—' : numberFormat.format(locationCount);
-      $('metric-types').textContent = typeCount == null ? '—' : numberFormat.format(typeCount);
-      $('metric-location-note').textContent = state.fields.location ? `${state.fields.location.name || 'Distinct locations'} in current results` : 'No location field found';
-      $('metric-type-note').textContent = state.fields.type ? `${state.fields.type.name || 'Classifications'} in current results` : 'No business type field found';
-      renderChart(state.filtered);
-      renderTable();
-      $('table-summary').textContent = `${numberFormat.format(state.filtered.length)} of ${numberFormat.format(state.rows.length)} records match your filters.`;
+    function requestRefresh() {
+      refreshDashboard().catch(error => {
+        if (error.name !== 'AbortError') showError(error);
+      });
     }
 
-    function downloadCSV() {
+    async function downloadCSV() {
       const columns = state.columns.filter(column => column.fieldName && !column.fieldName.startsWith(':'));
       const quote = value => `"${String(value ?? '').replace(/"/g,'""')}"`;
       const lines = [columns.map(column => quote(column.name || column.fieldName)).join(',')];
-      for (const row of state.filtered) lines.push(columns.map(column => quote(row[column.fieldName])).join(','));
-      const blob = new Blob(['\ufeff',lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = 'oregon-active-businesses.csv';
-      link.click();
-      URL.revokeObjectURL(link.href);
+      const where = currentWhere();
+      const total = state.total;
+      const button = $('download');
+      button.disabled = true;
+      try {
+        for (let offset=0; offset<total; offset+=EXPORT_BATCH_SIZE) {
+          const batch = await fetchJSON(apiURL({'$limit':EXPORT_BATCH_SIZE,'$offset':offset,'$order':':id'},where));
+          if (!Array.isArray(batch)) throw new Error('The data API returned an unexpected response during CSV export.');
+          for (const row of batch) lines.push(columns.map(column => quote(row[column.fieldName])).join(','));
+          $('status').textContent = `Preparing CSV: ${numberFormat.format(Math.min(offset+batch.length,total))} of ${numberFormat.format(total)} records…`;
+        }
+        const blob = new Blob(['\ufeff',lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'oregon-active-businesses.csv';
+        link.click();
+        URL.revokeObjectURL(link.href);
+        $('status').textContent = `Exported ${numberFormat.format(total)} matching records.`;
+      } catch (error) {
+        showError(error,'CSV export failed');
+      } finally {
+        button.disabled = false;
+      }
     }
 
-    function showError(error) {
-      $('status').textContent = 'Dataset unavailable.';
+    function showError(error,title='Dataset unavailable') {
+      $('status').textContent = title;
+      $('error').querySelector('strong').textContent = title;
       $('error-message').textContent = `${error.message} Check your connection or try again later. The source is the Oregon Open Data API; no dataset data is bundled with this page.`;
       $('error').classList.add('show');
-      $('table-container').innerHTML = '<div class="no-results">The live data could not be loaded.</div>';
-      $('table-summary').textContent = 'Unable to load records.';
+      if (!state.rows.length) {
+        $('table-container').innerHTML = '<div class="no-results">The live data could not be loaded.</div>';
+        $('table-summary').textContent = 'Unable to load records.';
+      }
     }
 
     let searchTimer;
-    $('search').addEventListener('input',() => { clearTimeout(searchTimer); searchTimer = setTimeout(updateDashboard,120); });
-    $('type-filter').addEventListener('change',updateDashboard);
-    $('location-filter').addEventListener('change',updateDashboard);
-    $('reset').addEventListener('click',() => { $('search').value=''; $('type-filter').value=''; $('location-filter').value=''; updateDashboard(); });
+    $('search').addEventListener('input',() => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.page=0; requestRefresh(); },300); });
+    $('type-filter').addEventListener('change',() => { state.page=0; requestRefresh(); });
+    $('location-filter').addEventListener('change',() => { state.page=0; requestRefresh(); });
+    $('reset').addEventListener('click',() => { $('search').value=''; $('type-filter').value=''; $('location-filter').value=''; state.sortKey=''; state.sortDirection=1; state.page=0; requestRefresh(); });
     $('download').addEventListener('click',downloadCSV);
-    $('previous').addEventListener('click',() => { state.page--; renderTable(); });
-    $('next').addEventListener('click',() => { state.page++; renderTable(); });
+    $('previous').addEventListener('click',() => { if (state.page>0) { state.page--; requestRefresh(); } });
+    $('next').addEventListener('click',() => { if ((state.page+1)*PAGE_ROWS<state.total) { state.page++; requestRefresh(); } });
     loadDataset().catch(showError);
   </script>
 </body>

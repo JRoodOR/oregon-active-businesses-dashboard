@@ -4,10 +4,10 @@ A no-build, static dashboard for Oregon's [Active Businesses-ALL dataset](https:
 
 ## Features
 
-- Fetches dataset field metadata and records from the public API at page load.
+- Fetches dataset field metadata at page load, then requests only 25 records per page plus server-side counts and breakdowns.
 - Automatically discovers business type and location fields where available.
-- Search across fields, filter by the discovered type/location, sort table columns, and export filtered results as CSV.
-- Summarizes the loaded records and charts the most common location values.
+- Search across key text fields, filter by the discovered type/location, sort table columns, and export matching results as CSV on demand.
+- Summarizes the filtered results and charts the most common location values without downloading the full dataset.
 - Responsive layout with no build step, API key, or third-party JavaScript dependency.
 
 ## Run locally
