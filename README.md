@@ -8,8 +8,9 @@ A no-build, static dashboard for Oregon's [Active Businesses-ALL dataset](https:
 - Automatically discovers business type and location fields where available.
 - Search across key text fields, filter by the discovered type/location, sort table columns, and export matching results as CSV on demand.
 - Switch between location and business-type charts, then click a bar to drill into matching businesses.
+- Explore county-level counts in an interactive ArcGIS 3D scene; extruded columns are positioned at county seats and can filter the directory.
 - Summarizes filtered results without downloading the full dataset.
-- Responsive layout with no build step, API key, or third-party JavaScript dependency.
+- Responsive layout with no build step or API key. ArcGIS Maps SDK and OpenStreetMap tiles load from their public CDNs.
 
 ## Run locally
 
@@ -30,3 +31,5 @@ The repository is private. GitHub Pages availability for private repositories de
 - Metadata API: `https://data.oregon.gov/api/views/tckn-sxa6.json`
 
 The API is queried at runtime. Field names are inferred from the live metadata, so the dashboard can adapt to changes in the published schema. The dataset may change independently of this project.
+
+The 3D view uses county-seat coordinates as representative locations, not the precise location of each business. It requests grouped county counts from Socrata and does not geocode individual businesses.

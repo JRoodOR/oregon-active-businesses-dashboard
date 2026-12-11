@@ -15,9 +15,10 @@
     .toolbar{display:flex;flex-wrap:wrap;gap:10px;padding:14px;background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.search-wrap{position:relative;flex:1 1 270px}.search-wrap span{position:absolute;left:13px;top:10px;color:#74817c;font-size:17px}.search-wrap input{padding-left:40px}.toolbar input,.toolbar select{width:100%;height:42px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:0 12px;outline:none}.toolbar input:focus,.toolbar select:focus{border-color:#5a9a77;box-shadow:0 0 0 3px #5a9a771c}.toolbar select{flex:0 1 180px;width:auto;min-width:145px}.button{height:42px;padding:0 15px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-weight:650;transition:background .15s,border .15s}.button:hover{background:#f1f5f0;border-color:#bac9c0}.button.primary{background:var(--green);border-color:var(--green);color:white}.button.primary:hover{background:#124a38}
     .status-line{min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:14px;color:var(--muted);font-size:12px}.status-line a{color:var(--green)}.spinner{display:inline-block;width:13px;height:13px;margin-right:7px;border:2px solid #d7e2db;border-top-color:var(--green);border-radius:50%;vertical-align:-2px;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
     .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:4px 0 18px}.metric{min-height:124px;padding:19px 20px;background:var(--white);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.metric-label{color:var(--muted);font-size:12px;font-weight:650}.metric-value{margin-top:9px;font-size:30px;line-height:1.15;letter-spacing:-.04em;font-weight:730}.metric-note{margin-top:7px;color:#829089;font-size:11px}.content-grid{display:grid;grid-template-columns:minmax(0,1fr) 1.65fr;gap:16px}.panel{min-width:0;background:var(--white);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.panel-head{padding:18px 20px 10px;display:flex;justify-content:space-between;align-items:start;gap:15px}.panel-head h2{margin:0;font-size:16px;letter-spacing:-.02em}.panel-sub{margin:4px 0 0;color:var(--muted);font-size:12px}.chart{padding:10px 20px 20px}    .chart-toggle{display:flex;gap:3px;padding:3px;border-radius:10px;background:#eff4ef;flex-shrink:0}.chart-toggle[hidden],.chart-toggle button[hidden]{display:none}.chart-toggle button{padding:7px 10px;border:0;border-radius:7px;background:transparent;color:#607068;font-size:11px;font-weight:700}.chart-toggle button[aria-pressed=true]{background:#fff;color:var(--green);box-shadow:0 1px 4px #183a2818}.bar-row{display:grid;grid-template-columns:minmax(65px,110px) 1fr 50px;align-items:center;gap:10px;margin:12px 0;font-size:12px}.chart-bar{width:100%;padding:3px 6px;border:0;border-radius:8px;background:transparent;text-align:left;transition:background .16s,transform .16s;cursor:pointer}.chart-bar:hover,.chart-bar:focus-visible{background:#f1f6f0;transform:translateX(2px)}.chart-bar:focus-visible{outline:2px solid #6d9d4c;outline-offset:2px}.bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#52635b}.bar-track{height:9px;background:#edf2ed;border-radius:99px;overflow:hidden}.bar-fill{height:100%;background:var(--green);border-radius:99px;transition:width .45s cubic-bezier(.2,.8,.2,1)}.bar-count{text-align:right;color:#53645c;font-variant-numeric:tabular-nums}.empty-chart{padding:18px 0;color:var(--muted);font-size:13px}
+    .map-panel{margin-top:16px;overflow:hidden}.map-heading{align-items:center}.map-heading h2{margin:0;font-size:16px;letter-spacing:-.02em}.scene-wrap{position:relative;min-height:470px;background:#e8eee8}.scene-view{position:absolute;inset:0;min-height:470px}.scene-status{position:absolute;left:14px;bottom:14px;z-index:2;max-width:min(420px,calc(100% - 28px));padding:8px 11px;border:1px solid #dce5df;border-radius:9px;background:#ffffffeb;color:#52635b;font-size:11px;box-shadow:0 3px 12px #172a2710}.scene-status a{color:var(--green)}.scene-note{margin:0;padding:11px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
     .table-panel{margin-top:16px}.table-heading{align-items:center}.table-actions{display:flex;align-items:center;gap:8px}.table-wrap{overflow:auto;border-top:1px solid var(--line)}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}th,td{padding:12px 15px;border-bottom:1px solid #edf1ed;text-align:left;max-width:260px;overflow:hidden;text-overflow:ellipsis}th{position:sticky;top:0;background:#f8faf7;color:#5e6d66;font-size:10px;text-transform:uppercase;letter-spacing:.07em;z-index:1}th button{padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}th button:hover{color:var(--green)}tbody tr:hover{background:#f8faf7}.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;color:var(--muted);font-size:12px}.pager-controls{display:flex;align-items:center;gap:6px}.pager .button{height:32px;padding:0 10px;font-size:12px}.pager .button:disabled{opacity:.45;cursor:not-allowed}.no-results{padding:35px 20px;text-align:center;color:var(--muted)}.footer{margin-top:20px;display:flex;justify-content:space-between;gap:18px;color:#7b8982;font-size:11px}.footer a{color:var(--green)}
     @media(max-width:820px){main{padding-top:26px}.hero{align-items:start;flex-direction:column;gap:15px}.live-pill{order:-1}.content-grid{grid-template-columns:1fr}.metrics{gap:9px}.metric{padding:16px}.metric-value{font-size:25px}}
-    @media(max-width:560px){.topbar{padding:0 16px}.toplinks{gap:10px}.toplinks a:first-child{display:none}main{padding:22px 14px 42px}.hero h1{font-size:38px}.toolbar{padding:10px}.toolbar select{flex:1 1 42%;min-width:0}.toolbar .button{flex:1}.metrics{grid-template-columns:1fr 1fr}.metric:last-child{grid-column:span 2}.status-line{align-items:start;flex-direction:column;justify-content:center;padding:8px 0}.footer{flex-direction:column}.panel-head{padding:16px 15px 9px}.chart{padding:8px 15px 16px}.bar-row{grid-template-columns:minmax(60px,90px) 1fr 42px;gap:7px}.chart-toggle button{padding:7px 8px}}
+    @media(max-width:560px){.topbar{padding:0 16px}.toplinks{gap:10px}.toplinks a:first-child{display:none}main{padding:22px 14px 42px}.hero h1{font-size:38px}.toolbar{padding:10px}.toolbar select{flex:1 1 42%;min-width:0}.toolbar .button{flex:1}.metrics{grid-template-columns:1fr 1fr}.metric:last-child{grid-column:span 2}.status-line{align-items:start;flex-direction:column;justify-content:center;padding:8px 0}.footer{flex-direction:column}.panel-head{padding:16px 15px 9px}.chart{padding:8px 15px 16px}.bar-row{grid-template-columns:minmax(60px,90px) 1fr 42px;gap:7px}.chart-toggle button{padding:7px 8px}.scene-wrap,.scene-view{min-height:370px}}
   </style>
 </head>
 <body>
@@ -48,6 +49,11 @@
       <article class="panel"><div class="panel-head"><div><h2 id="chart-title">Businesses by location</h2><p id="chart-subtitle" class="panel-sub">Top locations in the current results</p></div><div id="chart-controls" class="chart-toggle" role="group" aria-label="Choose chart breakdown" hidden><button id="chart-location" type="button" data-chart-mode="location" aria-pressed="true" disabled hidden>Location</button><button id="chart-type" type="button" data-chart-mode="type" aria-pressed="false" disabled hidden>Business type</button></div></div><div id="chart" class="chart"><div class="empty-chart">Chart will appear when data is loaded.</div></div></article>
       <article class="panel"><div class="panel-head"><div><h2>Explore the registry</h2><p class="panel-sub">Use search and filters to narrow the results below.</p></div></div><div class="chart"><p id="field-summary" class="panel-sub">Dataset fields will be discovered from the live API.</p></div></article>
     </section>
+    <section id="map-panel" class="panel map-panel" aria-labelledby="map-title">
+      <div class="panel-head map-heading"><div><h2 id="map-title">Oregon business activity in 3D</h2><p id="map-subtitle" class="panel-sub">County-level counts · click a column to filter businesses</p></div></div>
+      <div class="scene-wrap"><div id="scene-view" class="scene-view" role="application" aria-label="Interactive 3D map of Oregon county business counts"></div><div id="scene-status" class="scene-status" role="status" aria-live="polite"><span class="spinner"></span>Preparing the 3D map…</div></div>
+      <p class="scene-note">Columns are positioned at county seats; height represents active business counts, not individual business locations. Map tiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>.</p>
+    </section>
     <section class="panel table-panel" aria-labelledby="table-title">
       <div class="panel-head table-heading"><div><h2 id="table-title">Business directory</h2><p id="table-summary" class="panel-sub">Loading business records…</p></div><div class="table-actions"><span id="page-info" class="panel-sub"></span></div></div>
       <div id="table-container" class="table-wrap"><div class="no-results"><span class="spinner"></span>Fetching the live dataset…</div></div>
@@ -55,6 +61,8 @@
     </section>
     <footer class="footer"><span>Data provided by the Oregon Secretary of State via <a href="https://data.oregon.gov/" target="_blank" rel="noreferrer">Oregon Open Data</a>. Values are presented as published.</span><span>Refresh this page to fetch the latest data.</span></footer>
   </main>
+  <link rel="stylesheet" href="https://js.arcgis.com/4.32/esri/themes/light/main.css">
+  <script src="https://js.arcgis.com/4.32/"></script>
   <script>
     'use strict';
     const DATASET_ID = 'tckn-sxa6';
@@ -63,7 +71,18 @@
     const PAGE_ROWS = 25;
     const EXPORT_BATCH_SIZE = 50000;
     const numberFormat = new Intl.NumberFormat('en-US');
-    const state = {columns:[],rows:[],tableColumns:[],searchColumns:[],fields:{},page:0,total:0,chartMode:'',sortKey:'',sortDirection:1,controller:null,requestId:0};
+    const state = {columns:[],rows:[],tableColumns:[],searchColumns:[],fields:{},page:0,total:0,chartMode:'',sortKey:'',sortDirection:1,controller:null,requestId:0,scene:null};
+    const countySeats = {
+      baker:[-117.8344,44.7749],benton:[-123.2620,44.5646],clackamas:[-122.6068,45.3573],clatsop:[-123.8313,46.1879],
+      columbia:[-122.8065,45.8584],coos:[-124.2179,43.1770],crook:[-120.8345,44.2999],curry:[-124.4239,42.4073],
+      deschutes:[-121.3153,44.0582],douglas:[-123.3417,43.2165],gilliam:[-120.1850,45.2365],grant:[-118.9504,44.3894],
+      harney:[-119.0541,43.5863],hoodriver:[-121.5117,45.7054],jackson:[-122.8756,42.3265],jefferson:[-121.1295,44.6335],
+      josephine:[-123.3284,42.4390],klamath:[-121.7817,42.2249],lake:[-120.3458,42.1888],lane:[-123.0868,44.0505],
+      lincoln:[-124.0535,44.6368],linn:[-123.1059,44.6365],malheur:[-117.2382,43.9827],marion:[-123.0351,44.9429],
+      morrow:[-119.5542,45.3532],multnomah:[-122.6765,45.5152],polk:[-123.3170,44.9193],sherman:[-120.7293,45.4843],
+      tillamook:[-123.8440,45.4562],umatilla:[-118.7886,45.6721],union:[-118.0877,45.3246],wallowa:[-117.2788,45.4263],
+      wasco:[-121.1787,45.5946],washington:[-122.9898,45.5229],wheeler:[-120.2162,44.9982],yamhill:[-123.1987,45.2101]
+    };
     const $ = id => document.getElementById(id);
     const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g,'');
     const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -140,6 +159,8 @@
       }
       if (!state.fields.type) state.fields.type = findField(['entitytype','legalstructure','organization','classification']);
       if (!state.fields.location) state.fields.location = state.columns.find(column => /text|number/.test(column.dataTypeName) && /city|county|zip|location/i.test(`${column.name} ${column.fieldName}`)) || null;
+      $('map-panel').hidden = !state.fields.county;
+      if (!state.fields.county) $('scene-status').textContent = 'A county field is required to show the 3D county map.';
       state.chartMode = state.fields.location ? 'location' : state.fields.type ? 'type' : '';
       $('chart-controls').hidden = !(state.fields.location && state.fields.type);
       $('chart-location').hidden = !state.fields.location;
@@ -176,9 +197,80 @@
       state.columns = metadata.columns;
       mapFields();
       $('status').innerHTML = '<span class="spinner"></span>Loading the first page and summary…';
+      if (state.fields.county) await initializeScene();
       await loadFilterOptions();
       await refreshDashboard();
       enableControls();
+    }
+
+    async function initializeScene() {
+      $('scene-status').innerHTML = '<span class="spinner"></span>Loading ArcGIS 3D scene…';
+      if (typeof window.require !== 'function') {
+        $('scene-status').textContent = 'ArcGIS Maps SDK did not load. Check the connection and refresh to retry.';
+        return;
+      }
+      try {
+        await new Promise((resolve,reject) => {
+          window.require([
+            'esri/Map','esri/Basemap','esri/Ground','esri/layers/WebTileLayer','esri/layers/GraphicsLayer',
+            'esri/views/SceneView','esri/Graphic','esri/geometry/Point'
+          ],(Map,Basemap,Ground,WebTileLayer,GraphicsLayer,SceneView,Graphic,Point) => {
+            try {
+              const osm = new WebTileLayer({
+                urlTemplate:'https://{subDomain}.tile.openstreetmap.org/{level}/{col}/{row}.png',
+                subDomains:['a','b','c'],
+                copyright:'Map tiles © OpenStreetMap contributors'
+              });
+              const layer = new GraphicsLayer({title:'Businesses by county'});
+              const map = new Map({
+                basemap:new Basemap({baseLayers:[osm]}),
+                ground:new Ground({surfaceColor:[232,238,232,255]}),
+                layers:[layer]
+              });
+              const view = new SceneView({
+                container:'scene-view',
+                map,
+                center:[-120.6,44.1],
+                zoom:6,
+                tilt:52,
+                qualityProfile:'high'
+              });
+              state.scene = {view,layer,Graphic,Point};
+              view.when().then(() => {
+                $('scene-status').textContent = 'Drag to orbit · scroll to zoom · click a column to filter';
+                resolve();
+              },reject);
+              view.on('click',event => {
+                view.hitTest(event).then(result => {
+                  const graphic = result.results.find(item => item.graphic?.attributes?.county)?.graphic;
+                  if (graphic) selectCounty(graphic.attributes.county);
+                }).catch(error => {
+                  $('scene-status').textContent = `Map selection failed: ${error.message}`;
+                });
+              });
+            } catch (error) {
+              reject(error);
+            }
+          },reject);
+        });
+      } catch (error) {
+        state.scene = null;
+        $('scene-status').textContent = `The 3D scene could not load: ${error.message}`;
+      }
+    }
+
+    function selectCounty(county) {
+      const filter = $('location-filter');
+      const value = String(county);
+      if (![...filter.options].some(option => option.value === value)) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = value;
+        filter.append(option);
+      }
+      filter.value = value;
+      state.page = 0;
+      requestRefresh();
     }
 
     function enableControls() {
@@ -233,6 +325,17 @@
       },where),signal);
     }
 
+    async function queryMap(where,signal) {
+      const field = state.fields.county;
+      if (!field) return [];
+      return fetchJSON(apiURL({
+        '$select':`${field.fieldName},count(*) as business_count`,
+        '$group':field.fieldName,
+        '$order':'business_count DESC',
+        '$limit':100
+      },where),signal);
+    }
+
     async function refreshDashboard() {
       const requestId = ++state.requestId;
       if (state.controller) state.controller.abort();
@@ -246,9 +349,10 @@
       const requests = [
         fetchJSON(apiURL({'$limit':PAGE_ROWS,'$offset':state.page*PAGE_ROWS,'$order':order},where),signal),
         queryStats(where,signal),
-        queryChart(where,signal)
+        queryChart(where,signal),
+        queryMap(where,signal)
       ];
-      const [rows,stats,chartRows] = await Promise.all(requests);
+      const [rows,stats,chartRows,mapRows] = await Promise.all(requests);
       if (requestId !== state.requestId) return;
       if (!Array.isArray(rows) || !Array.isArray(chartRows)) throw new Error('The data API returned an unexpected response.');
       state.rows = rows;
@@ -259,10 +363,55 @@
       $('metric-location-note').textContent = state.fields.location ? `${state.fields.location.name || 'Distinct locations'} in matching results` : 'No location field found';
       $('metric-type-note').textContent = state.fields.type ? `${state.fields.type.name || 'Classifications'} in matching results` : 'No business type field found';
       renderChart(chartRows);
+      renderScene(mapRows);
       renderTable();
       $('table-summary').textContent = `${numberFormat.format(state.total)} matching business records.`;
       $('status').textContent = `Showing ${numberFormat.format(state.rows.length)} records per page; ${numberFormat.format(state.total)} match your filters.`;
       $('error').classList.remove('show');
+    }
+
+    function renderScene(rows) {
+      if (!state.scene || !state.fields.county) return;
+      const {view,layer,Graphic,Point} = state.scene;
+      const field = state.fields.county;
+      const counties = rows.map(row => {
+        const name = String(row[field.fieldName] ?? '').trim();
+        const key = normalize(name).replace(/county$/,'');
+        return {name,count:Number(row.business_count)||0,coordinates:countySeats[key]};
+      }).filter(county => county.name && county.coordinates);
+      if (!counties.length) {
+        layer.removeAll();
+        $('scene-status').textContent = 'No county values with known county-seat locations match these filters.';
+        return;
+      }
+      const maximum = Math.max(...counties.map(county => county.count),1);
+      layer.removeAll();
+      layer.addMany(counties.map(county => {
+        const height = 250 + 8500 * Math.sqrt(county.count / maximum);
+        return new Graphic({
+          geometry:new Point({longitude:county.coordinates[0],latitude:county.coordinates[1]}),
+          symbol:{
+            type:'point-3d',
+            symbolLayers:[{
+              type:'object',
+              resource:{primitive:'cylinder'},
+              anchor:'bottom',
+              width:1800,
+              depth:1800,
+              height,
+              material:{color:[23,94,70,220]},
+              edges:{type:'solid',color:[255,255,255,190],size:1}
+            }]
+          },
+          attributes:{county:county.name,business_count:county.count},
+          popupTemplate:{title:'{county} County',content:'{business_count} active businesses'}
+        });
+      }));
+      $('scene-status').textContent = `${counties.length} counties shown · column height represents matching business count`;
+      const camera = counties.length === 1
+        ? {center:[counties[0].coordinates[0],counties[0].coordinates[1]],zoom:7,tilt:55}
+        : {center:[-120.6,44.1],zoom:6,tilt:52};
+      view.goTo(camera,{duration:700}).catch(()=>{});
     }
 
     function renderChart(rows) {
