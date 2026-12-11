@@ -51,8 +51,8 @@
     </section>
     <section id="map-panel" class="panel map-panel" aria-labelledby="map-title">
       <div class="panel-head map-heading"><div><h2 id="map-title">Oregon business activity in 3D</h2><p id="map-subtitle" class="panel-sub">County-level counts · click a column to filter businesses</p></div></div>
-      <div class="scene-wrap"><div id="scene-view" class="scene-view" role="application" aria-label="Interactive 3D map of Oregon county business counts"></div><div id="scene-status" class="scene-status" role="status" aria-live="polite"><span class="spinner"></span>Preparing the 3D map…</div></div>
-      <p class="scene-note">Columns are positioned at county seats; height represents active business counts, not individual business locations. Map tiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>.</p>
+      <div class="scene-wrap"><div id="scene-view" class="scene-view" role="application" aria-label="Interactive 3D map of Oregon business counts by city or county"></div><div id="scene-status" class="scene-status" role="status" aria-live="polite"><span class="spinner"></span>Preparing the 3D map…</div></div>
+      <p class="scene-note">Columns mark representative city centers or county seats; they are not exact business addresses. Height represents active business counts. Map tiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>.</p>
     </section>
     <section class="panel table-panel" aria-labelledby="table-title">
       <div class="panel-head table-heading"><div><h2 id="table-title">Business directory</h2><p id="table-summary" class="panel-sub">Loading business records…</p></div><div class="table-actions"><span id="page-info" class="panel-sub"></span></div></div>
@@ -82,6 +82,21 @@
       morrow:[-119.5542,45.3532],multnomah:[-122.6765,45.5152],polk:[-123.3170,44.9193],sherman:[-120.7293,45.4843],
       tillamook:[-123.8440,45.4562],umatilla:[-118.7886,45.6721],union:[-118.0877,45.3246],wallowa:[-117.2788,45.4263],
       wasco:[-121.1787,45.5946],washington:[-122.9898,45.5229],wheeler:[-120.2162,44.9982],yamhill:[-123.1987,45.2101]
+    };
+    const cityLocations = {
+      portland:[-122.6765,45.5152],salem:[-123.0351,44.9429],bend:[-121.3153,44.0582],eugene:[-123.0868,44.0505],
+      beaverton:[-122.8037,45.4871],lakeoswego:[-122.6706,45.4207],hillsboro:[-122.9898,45.5229],medford:[-122.8756,42.3265],
+      gresham:[-122.4313,45.5001],springfield:[-122.9787,44.0462],corvallis:[-123.2620,44.5646],albany:[-123.1059,44.6365],
+      tigard:[-122.7715,45.4312],keizer:[-123.0262,44.9901],grantspass:[-123.3284,42.4390],oregoncity:[-122.6068,45.3573],
+      tualatin:[-122.7660,45.3840],redmond:[-121.1739,44.2726],klamathfalls:[-121.7817,42.2249],ashland:[-122.7095,42.1946],
+      roseburg:[-123.3417,43.2165],forestgrove:[-123.1114,45.5198],wilsonville:[-122.7737,45.2998],newberg:[-122.9780,45.3001],
+      mcminnville:[-123.1987,45.2101],woodburn:[-122.8554,45.1437],centralpoint:[-122.9164,42.3759],troutdale:[-122.3873,45.5393],
+      milwaukie:[-122.6393,45.4462],sherwood:[-122.8390,45.3565],happyvalley:[-122.5304,45.4468],dallas:[-123.3170,44.9193],
+      thedalles:[-121.1787,45.5946],pendleton:[-118.7886,45.6721],hermiston:[-119.2895,45.8404],astoria:[-123.8313,46.1879],
+      newport:[-124.0535,44.6368],lincolncity:[-124.0179,44.9582],hoodriver:[-121.5117,45.7054],coosbay:[-124.2179,43.1770],
+      ontario:[-116.9629,44.0266],lagrande:[-118.0877,45.3246],bakercity:[-117.8344,44.7749],prineville:[-120.8345,44.2999],
+      sthelens:[-122.8065,45.8584],tillamook:[-123.8440,45.4562],canby:[-122.6926,45.2629],lebanon:[-122.9070,44.5365],
+      cornelius:[-123.0598,45.5198],hoodrivercity:[-121.5117,45.7054],klamath:[-121.7817,42.2249]
     };
     const $ = id => document.getElementById(id);
     const normalize = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -149,7 +164,7 @@
         zip:findField(['businesszip','zipcode','postalcode','zip']),
         date:findField(['registrydate','registrationdate','dateformed','formationdate','dateestablished'])
       };
-      const location = state.fields.county || state.fields.city || state.fields.zip;
+      const location = state.fields.city || state.fields.county || state.fields.zip;
       state.fields.location = location;
       const preferred = [state.fields.name,state.fields.number,state.fields.type,state.fields.city,state.fields.county,state.fields.state,state.fields.zip,state.fields.date];
       state.tableColumns = [...new Set(preferred.filter(Boolean))];
@@ -159,8 +174,9 @@
       }
       if (!state.fields.type) state.fields.type = findField(['entitytype','legalstructure','organization','classification']);
       if (!state.fields.location) state.fields.location = state.columns.find(column => /text|number/.test(column.dataTypeName) && /city|county|zip|location/i.test(`${column.name} ${column.fieldName}`)) || null;
-      $('map-panel').hidden = !state.fields.county;
-      if (!state.fields.county) $('scene-status').textContent = 'A county field is required to show the 3D county map.';
+      state.fields.mapLocation = state.fields.city || state.fields.county;
+      $('map-panel').hidden = !state.fields.mapLocation;
+      if (!state.fields.mapLocation) $('scene-status').textContent = 'A city or county field is required to show the 3D map.';
       state.chartMode = state.fields.location ? 'location' : state.fields.type ? 'type' : '';
       $('chart-controls').hidden = !(state.fields.location && state.fields.type);
       $('chart-location').hidden = !state.fields.location;
@@ -197,7 +213,7 @@
       state.columns = metadata.columns;
       mapFields();
       $('status').innerHTML = '<span class="spinner"></span>Loading the first page and summary…';
-      if (state.fields.county) await initializeScene();
+      if (state.fields.mapLocation) await initializeScene();
       await loadFilterOptions();
       await refreshDashboard();
       enableControls();
@@ -221,7 +237,7 @@
                 subDomains:['a','b','c'],
                 copyright:'Map tiles © OpenStreetMap contributors'
               });
-              const layer = new GraphicsLayer({title:'Businesses by county'});
+              const layer = new GraphicsLayer({title:'Businesses by city or county'});
               const map = new Map({
                 basemap:new Basemap({baseLayers:[osm]}),
                 ground:new Ground({surfaceColor:[232,238,232,255]}),
@@ -242,8 +258,8 @@
               },reject);
               view.on('click',event => {
                 view.hitTest(event).then(result => {
-                  const graphic = result.results.find(item => item.graphic?.attributes?.county)?.graphic;
-                  if (graphic) selectCounty(graphic.attributes.county);
+                  const graphic = result.results.find(item => item.graphic?.attributes?.mapLocation)?.graphic;
+                  if (graphic) selectMapLocation(graphic.attributes.mapLocation);
                 }).catch(error => {
                   $('scene-status').textContent = `Map selection failed: ${error.message}`;
                 });
@@ -259,9 +275,9 @@
       }
     }
 
-    function selectCounty(county) {
+    function selectMapLocation(location) {
       const filter = $('location-filter');
-      const value = String(county);
+      const value = String(location);
       if (![...filter.options].some(option => option.value === value)) {
         const option = document.createElement('option');
         option.value = value;
@@ -326,13 +342,13 @@
     }
 
     async function queryMap(where,signal) {
-      const field = state.fields.county;
+      const field = state.fields.mapLocation;
       if (!field) return [];
       return fetchJSON(apiURL({
         '$select':`${field.fieldName},count(*) as business_count`,
         '$group':field.fieldName,
         '$order':'business_count DESC',
-        '$limit':100
+        '$limit':500
       },where),signal);
     }
 
@@ -371,25 +387,27 @@
     }
 
     function renderScene(rows) {
-      if (!state.scene || !state.fields.county) return;
+      if (!state.scene || !state.fields.mapLocation) return;
       const {view,layer,Graphic,Point} = state.scene;
-      const field = state.fields.county;
-      const counties = rows.map(row => {
+      const field = state.fields.mapLocation;
+      const isCity = field === state.fields.city;
+      const locations = rows.map(row => {
         const name = String(row[field.fieldName] ?? '').trim();
         const key = normalize(name).replace(/county$/,'');
-        return {name,count:Number(row.business_count)||0,coordinates:countySeats[key]};
-      }).filter(county => county.name && county.coordinates);
-      if (!counties.length) {
+        const coordinates = (isCity ? cityLocations[key] : countySeats[key]) || (!isCity ? cityLocations[key] : null);
+        return {name,count:Number(row.business_count)||0,coordinates};
+      }).filter(location => location.name && location.coordinates);
+      if (!locations.length) {
         layer.removeAll();
-        $('scene-status').textContent = 'No county values with known county-seat locations match these filters.';
+        $('scene-status').textContent = `No ${isCity ? 'city' : 'county'} values with known Oregon locations match these filters.`;
         return;
       }
-      const maximum = Math.max(...counties.map(county => county.count),1);
+      const maximum = Math.max(...locations.map(location => location.count),1);
       layer.removeAll();
-      layer.addMany(counties.map(county => {
-        const height = 250 + 8500 * Math.sqrt(county.count / maximum);
+      layer.addMany(locations.map(location => {
+        const height = 250 + 8500 * Math.sqrt(location.count / maximum);
         return new Graphic({
-          geometry:new Point({longitude:county.coordinates[0],latitude:county.coordinates[1]}),
+          geometry:new Point({longitude:location.coordinates[0],latitude:location.coordinates[1]}),
           symbol:{
             type:'point-3d',
             symbolLayers:[{
@@ -403,13 +421,15 @@
               edges:{type:'solid',color:[255,255,255,190],size:1}
             }]
           },
-          attributes:{county:county.name,business_count:county.count},
-          popupTemplate:{title:'{county} County',content:'{business_count} active businesses'}
+          attributes:{mapLocation:location.name,business_count:location.count},
+          popupTemplate:{title:`{mapLocation}${isCity ? '' : ' County'}`,content:'{business_count} active businesses'}
         });
       }));
-      $('scene-status').textContent = `${counties.length} counties shown · column height represents matching business count`;
-      const camera = counties.length === 1
-        ? {center:[counties[0].coordinates[0],counties[0].coordinates[1]],zoom:7,tilt:55}
+      $('map-title').textContent = `Oregon business activity by ${isCity ? 'city' : 'county'} in 3D`;
+      $('map-subtitle').textContent = `${isCity ? 'City' : 'County'} counts · click a column to filter businesses`;
+      $('scene-status').textContent = `${locations.length} ${isCity ? 'cities' : 'counties'} shown · column height represents matching business count`;
+      const camera = locations.length === 1
+        ? {center:[locations[0].coordinates[0],locations[0].coordinates[1]],zoom:7,tilt:55}
         : {center:[-120.6,44.1],zoom:6,tilt:52};
       view.goTo(camera,{duration:700}).catch(()=>{});
     }

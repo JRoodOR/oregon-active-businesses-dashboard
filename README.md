@@ -32,4 +32,4 @@ The repository is private. GitHub Pages availability for private repositories de
 
 The API is queried at runtime. Field names are inferred from the live metadata, so the dashboard can adapt to changes in the published schema. The dataset may change independently of this project.
 
-The 3D view uses county-seat coordinates as representative locations, not the precise location of each business. It requests grouped county counts from Socrata and does not geocode individual businesses.
+The 3D view uses representative Oregon city-center or county-seat coordinates, not the precise location of each business. It requests grouped city/county counts from Socrata and does not geocode individual businesses.
